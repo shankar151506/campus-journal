@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Journal | Academic Blogging Platform</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="page-header">
+      <div class="brand-group">
+        <div class="brand-mark">CJ</div>
+        <div>
+          <p class="eyebrow">Academic Publishing</p>
+          <h1>Campus Journal</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="secondary" type="button">Light mode</button>
+        <input id="search-input" class="search-input" type="search" placeholder="Search posts, tags, authors, or study topics..." />
+        <div id="tag-filter-chips" class="tag-filter-chips"></div>
+      </div>
+    </header>
+
+    <main>
+      <section id="auth-section" class="card auth-card">
+        <div class="auth-shell">
+          <div class="tab-buttons">
+            <button id="show-login" class="active">Login</button>
+            <button id="show-register">Register</button>
+          </div>
+          <div class="auth-content">
+            <div id="login-form" class="auth-form active">
+              <h2>Login to Campus Journal</h2>
+              <p class="small-text">Access your academic publishing workspace and keep your research portfolio organized.</p>
+              <input type="email" id="login-email" placeholder="Email" />
+              <input type="password" id="login-password" placeholder="Password" />
+              <button id="login-button">Login</button>
+              <p class="message" id="login-message"></p>
+            </div>
+            <div id="register-form" class="auth-form">
+              <h2>Create your author profile</h2>
+              <p class="small-text">Join the campus journal community and start publishing compelling posts.</p>
+              <input type="text" id="register-name" placeholder="Full name" />
+              <input type="email" id="register-email" placeholder="Email" />
+              <input type="password" id="register-password" placeholder="Password" />
+              <button id="register-button">Register</button>
+              <p class="message" id="register-message"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboard" class="hidden">
+        <div class="dashboard-grid">
+          <aside class="profile-card card">
+            <div class="profile-header">
+              <div>
+                <p class="eyebrow">Author dashboard</p>
+                <h2 id="user-name">Contributor</h2>
+              </div>
+              <button id="logout-button" class="secondary">Logout</button>
+            </div>
+            <div class="profile-meta">
+              <div class="stat-block">
+                <span id="profile-posts">0</span>
+                <p>Articles</p>
+              </div>
+              <div class="stat-block">
+                <span id="profile-drafts">0</span>
+                <p>Drafts</p>
+              </div>
+              <div class="stat-block">
+                <span id="profile-comments">0</span>
+                <p>Responses</p>
+              </div>
+            </div>
+            <p class="muted">Publish articles, discuss ideas with peers, and maintain a polished academic portfolio.</p>
+          </aside>
+
+          <div class="workflow-panel">
+            <section class="card">
+              <div class="section-header">
+                <div>
+                  <h2>Publish a story</h2>
+                  <p class="small-text">Write a post for classmates and teachers to read.</p>
+                </div>
+              </div>
+              <label for="post-title">Article title</label>
+              <input type="text" id="post-title" placeholder="Provide a clear, descriptive title" required />
+              <label for="post-cover-image">Cover image URL</label>
+              <input type="url" id="post-cover-image" placeholder="Optional cover image URL" />
+              <label for="post-cover-upload">Upload cover image</label>
+              <input type="file" id="post-cover-upload" accept="image/*" />
+              <div class="cover-preview-shell">
+                <img id="post-cover-preview" class="cover-preview-img hidden" alt="Cover preview" />
+              </div>
+              <label for="post-tags">Tags</label>
+              <input type="text" id="post-tags" placeholder="Add tags separated by commas" />
+              <label for="post-status">Save as</label>
+              <select id="post-status">
+                <option value="published" selected>Publish now</option>
+                <option value="draft">Save as draft</option>
+              </select>
+              <label for="post-body">Article content</label>
+              <textarea id="post-body" rows="5" placeholder="Write your article here..." required></textarea>
+              <div class="preview-shell">
+                <div class="preview-header">Live preview</div>
+                <div id="post-preview" class="preview-panel">Preview your article here while you write.</div>
+              </div>
+              <button id="create-post">Save post</button>
+              <p class="message" id="post-message"></p>
+            </section>
+
+            <section class="card" id="draft-panel">
+              <div class="section-header">
+                <div>
+                  <h2>Drafts</h2>
+                  <p class="small-text">Continue editing drafts before publishing.</p>
+                </div>
+                <button id="refresh-drafts" class="secondary" type="button">Refresh</button>
+              </div>
+              <div id="draft-items" class="draft-list"><p class="muted">Loading drafts…</p></div>
+            </section>
+
+            <section class="card" id="posts-list" aria-live="polite"></section>
+            <div id="pagination-controls" class="pagination"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-overlay" class="modal hidden">
+    <div class="modal-panel card">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Edit post</p>
+          <h2 id="modal-title">Update blog entry</h2>
+        </div>
+        <button id="modal-close" class="icon-button">×</button>
+      </div>
+      <input id="modal-post-title" type="text" placeholder="Post title" />
+      <input id="modal-post-cover-image" type="url" placeholder="Cover image URL" />
+      <input id="modal-post-cover-upload" type="file" accept="image/*" />
+      <div class="cover-preview-shell">
+        <img id="modal-cover-preview" class="cover-preview-img hidden" alt="Cover preview" />
+      </div>
+      <input id="modal-post-tags" type="text" placeholder="Tags (comma separated)" />
+      <select id="modal-post-status">
+        <option value="published">Publish now</option>
+        <option value="draft">Save as draft</option>
+      </select>
+      <textarea id="modal-post-body" rows="5" placeholder="Update your post content"></textarea>
+      <div class="preview-shell">
+        <div class="preview-header">Edit preview</div>
+        <div id="modal-preview" class="preview-panel">Live preview will show here.</div>
+      </div>
+      <button id="modal-save" class="primary">Save changes</button>
+      <p class="message" id="modal-message"></p>
+    </div>
+  </div>
+
+  <div id="view-modal-overlay" class="modal hidden">
+    <div class="modal-panel card">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Article preview</p>
+          <h2 id="view-post-title"></h2>
+        </div>
+        <button id="view-modal-close" class="icon-button" type="button">×</button>
+      </div>
+      <p id="view-post-meta" class="post-meta"></p>
+      <div id="view-tag-list" class="tag-badges"></div>
+      <div id="view-post-body" class="preview-panel markdown-body"></div>
+      <section class="comment-section">
+        <h3>Discussion</h3>
+        <div id="view-comment-list" class="comment-list"></div>
+        <textarea id="view-comment-input" class="comment-textarea" placeholder="Share your thoughts on this article..."></textarea>
+        <button id="view-comment-button" class="primary" type="button">Submit comment</button>
+        <p class="message" id="view-comment-message"></p>
+      </section>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

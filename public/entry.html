@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Campus Journal — Sign in</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="entry.css">
+</head>
+<body>
+  <main class="entry-hero">
+    <div class="entry-inner">
+      <section class="intro">
+        <h1>Campus Journal</h1>
+        <p class="lead">Publish your research, share ideas, and collaborate with peers — elegantly.</p>
+        <ul class="features">
+          <li>Quick publishing</li>
+          <li>Peer commenting</li>
+          <li>Versioned drafts</li>
+        </ul>
+      </section>
+
+      <aside class="login-card card">
+        <h2>Welcome back</h2>
+        <p class="small-text muted">Sign in to continue to your author dashboard.</p>
+        <form id="entry-login-form" class="entry-form">
+          <label for="entry-email">Email</label>
+          <input id="entry-email" type="email" placeholder="Enter your email" required />
+          <label for="entry-password">Password</label>
+          <div class="password-group">
+            <input id="entry-password" type="password" placeholder="Enter your password" required />
+            <button type="button" id="entry-password-toggle">Show</button>
+          </div>
+          <button id="entry-login-button" class="primary" type="submit">Sign in</button>
+          <p class="message" id="entry-message"></p>
+        </form>
+        <p class="muted small-text">New here? <a href="/">Create an account</a></p>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById('entry-login-form');
+    const msg = document.getElementById('entry-message');
+
+    function showMessage(text, type='error'){
+      msg.textContent = text;
+      msg.style.color = type === 'error' ? 'var(--danger)' : 'var(--success)';
+      if(!text) msg.textContent = '';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMessage('');
+      const email = document.getElementById('entry-email').value.trim();
+      const password = document.getElementById('entry-password').value;
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.message || 'Login failed');
+        localStorage.setItem('blogsphere-token', data.token);
+
+        // Redirect to main page so the dashboard initializes normally
+        window.location.href = '/';
+      } catch (err) {
+        showMessage(err.message || 'Sign in failed');
+      }
+    });
+
+    document.getElementById('entry-password-toggle').addEventListener('click', () => {
+      const passwordInput = document.getElementById('entry-password');
+      const toggle = document.getElementById('entry-password-toggle');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggle.textContent = 'Hide';
+      } else {
+        passwordInput.type = 'password';
+        toggle.textContent = 'Show';
+      }
+    });
+  </script>
+</body>
+</html>
